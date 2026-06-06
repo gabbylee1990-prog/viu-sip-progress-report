@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viu SIP Progress Report — Group 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&family=Spline+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1117;
+    --ink-2:#141921;
+    --surface:#1B212C;
+    --line:rgba(230,180,80,0.18);
+    --gold:#E6B450;
+    --gold-soft:#F2D08B;
+    --paper:#F5F3EE;
+    --muted:#9AA0AA;
+    --p1:#5BC0BE;   /* Pillar 1 — supply / AI (teal) */
+    --p2:#E8896B;   /* Pillar 2 — demand / O2O (coral) */
+    --p3:#E6B450;   /* Pillar 3 — integration (gold) */
+    --display:'Fraunces',Georgia,'Times New Roman',serif;
+    --body:'Spline Sans','Helvetica Neue',Arial,sans-serif;
+    --mono:'Spline Sans Mono','SFMono-Regular',Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--body);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- deck stage ---------- */
+  .deck{position:fixed;inset:0;}
+  .slide{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    padding:6vh 7vw 9vh;
+    opacity:0;visibility:hidden;
+    transform:translateY(14px);
+    transition:opacity .5s ease, transform .5s ease, visibility .5s;
+    background:
+      radial-gradient(120% 90% at 88% 8%, rgba(230,180,80,0.10), transparent 55%),
+      radial-gradient(90% 80% at 0% 100%, rgba(91,192,190,0.07), transparent 50%),
+      linear-gradient(180deg,var(--ink) 0%, var(--ink-2) 100%);
+  }
+  .slide.active{opacity:1;visibility:visible;transform:translateY(0);z-index:2}
+  /* subtle grain */
+  .slide::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.04;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .slide > *{position:relative;z-index:1}
+
+  /* ---------- shared type ---------- */
+  .kicker{
+    font-family:var(--mono);
+    font-size:clamp(.62rem,1vw,.8rem);
+    letter-spacing:.32em;text-transform:uppercase;
+    color:var(--gold);
+    display:flex;align-items:center;gap:.9em;margin-bottom:2.4vh;
+  }
+  .kicker::before{content:"";width:34px;height:1px;background:var(--gold);opacity:.7}
+  h1.title{
+    font-family:var(--display);
+    font-weight:400;font-optical-sizing:auto;
+    font-size:clamp(2.1rem,5.2vw,4.4rem);
+    line-height:1.02;letter-spacing:-.015em;
+  }
+  h2.head{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(1.7rem,3.7vw,3rem);
+    line-height:1.05;letter-spacing:-.01em;margin-bottom:3vh;max-width:18ch;
+  }
+  h2.head em{font-style:italic;color:var(--gold-soft)}
+  .lead{font-size:clamp(1rem,1.5vw,1.35rem);line-height:1.55;color:var(--paper);max-width:60ch}
+  .muted{color:var(--muted)}
+  strong{color:var(--gold-soft);font-weight:600}
+
+  /* ---------- title slide ---------- */
+  .cover{justify-content:center}
+  .cover .title{max-width:20ch;margin-bottom:3.4vh}
+  .cover .subtitle{font-size:clamp(1rem,1.6vw,1.4rem);color:var(--muted);max-width:46ch;line-height:1.5}
+  .cover-meta{
+    margin-top:auto;display:flex;flex-wrap:wrap;gap:2.5vw 4vw;align-items:flex-end;
+    padding-top:4vh;border-top:1px solid var(--line);
+  }
+  .cover-meta .item{display:flex;flex-direction:column;gap:.35em}
+  .cover-meta .lab{font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  .cover-meta .val{font-size:.98rem;color:var(--paper)}
+
+  /* ---------- content layouts ---------- */
+  .body-wrap{display:flex;flex-direction:column;gap:2.4vh;flex:1;min-height:0}
+  ul.points{list-style:none;display:flex;flex-direction:column;gap:1.5vh;max-width:74ch}
+  ul.points li{
+    display:flex;gap:1em;font-size:clamp(.95rem,1.35vw,1.2rem);line-height:1.5;
+  }
+  ul.points li::before{
+    content:"";flex:none;width:8px;height:8px;margin-top:.55em;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 0 4px rgba(230,180,80,.13);
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:2.2vw;flex:1;min-height:0;align-content:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;flex:1;min-height:0}
+  .card{
+    background:linear-gradient(160deg,var(--surface),rgba(27,33,44,.55));
+    border:1px solid var(--line);border-radius:14px;padding:2.4vh 1.7vw;
+    display:flex;flex-direction:column;gap:.9vh;
+  }
+  .card .q{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .card h3{font-family:var(--display);font-weight:500;font-size:clamp(1.05rem,1.7vw,1.5rem);line-height:1.12}
+  .card p{font-size:clamp(.84rem,1.15vw,1.02rem);line-height:1.48;color:var(--muted)}
+  .card p strong{color:var(--paper);font-weight:500}
+
+  /* pillar accent variants */
+  .card.p1{border-color:rgba(91,192,190,.32)} .card.p1 .q, .card.p1 h3{color:var(--p1)}
+  .card.p2{border-color:rgba(232,137,107,.34)} .card.p2 .q, .card.p2 h3{color:var(--p2)}
+  .card.p3{border-color:rgba(230,180,80,.4)} .card.p3 .q, .card.p3 h3{color:var(--p3)}
+
+  .tag{display:inline-flex;align-items:center;gap:.5em;font-family:var(--mono);font-size:.66rem;
+    letter-spacing:.18em;text-transform:uppercase;padding:.4em .9em;border-radius:100px;border:1px solid var(--line);color:var(--gold)}
+  .tag.p1{color:var(--p1);border-color:rgba(91,192,190,.4)}
+  .tag.p2{color:var(--p2);border-color:rgba(232,137,107,.4)}
+  .tag.p3{color:var(--p3);border-color:rgba(230,180,80,.5)}
+
+  .bridge{
+    margin-top:1.4vh;padding:1.4vh 1.5vw;border-left:2px solid var(--gold);
+    background:rgba(230,180,80,.06);border-radius:0 10px 10px 0;
+    font-size:clamp(.85rem,1.15vw,1.02rem);line-height:1.45;color:var(--paper);max-width:78ch;
+  }
+  .bridge .lab{font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:.4em}
+
+  .twocol{display:grid;grid-template-columns:1.1fr .9fr;gap:3vw;flex:1;min-height:0;align-items:start}
+  .framework-list{display:flex;flex-direction:column;gap:1.2vh}
+  .framework-list .fw{display:flex;gap:.9em;align-items:baseline;font-size:clamp(.9rem,1.2vw,1.08rem);line-height:1.4}
+  .framework-list .fw span{font-family:var(--mono);color:var(--gold);font-size:.8em}
+
+  .rail{display:flex;flex-direction:column;gap:1.3vh}
+  .rail .row{display:flex;gap:1em;align-items:baseline;padding-bottom:1.3vh;border-bottom:1px solid rgba(255,255,255,.06)}
+  .rail .row:last-child{border-bottom:none}
+  .rail .when{font-family:var(--mono);font-size:.72rem;color:var(--gold);white-space:nowrap;min-width:7.5em}
+  .rail .what{font-size:clamp(.86rem,1.15vw,1.02rem);line-height:1.4}
+  .rail .who{font-family:var(--mono);font-size:.66rem;color:var(--muted);display:block;margin-top:.2em;letter-spacing:.06em}
+
+  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw 2.4vw;margin-top:1vh}
+  .team-grid .m{font-size:clamp(.92rem,1.3vw,1.15rem);padding:1.1vh 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .team-grid .m small{display:block;font-family:var(--mono);color:var(--muted);font-size:.66rem;letter-spacing:.1em;margin-top:.3em}
+
+  /* ---------- chrome: footer, counter, progress, nav ---------- */
+  .footer{
+    position:fixed;left:7vw;bottom:3.2vh;z-index:30;
+    font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    display:flex;gap:1.2em;align-items:center;pointer-events:none;
+  }
+  .footer .conf{color:var(--gold)}
+  .counter{
+    position:fixed;right:7vw;bottom:3.2vh;z-index:30;
+    font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--muted);
+  }
+  .counter b{color:var(--paper);font-weight:600}
+  .progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);width:0;z-index:40;transition:width .45s ease;box-shadow:0 0 12px rgba(230,180,80,.6)}
+  .nav{position:fixed;right:6.4vw;bottom:7vh;z-index:30;display:flex;gap:.6em}
+  .nav button{
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(27,33,44,.6);
+    color:var(--paper);font-size:1.1rem;cursor:pointer;transition:.2s;display:grid;place-items:center;
+    backdrop-filter:blur(6px);
+  }
+  .nav button:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+  .hint{position:fixed;left:7vw;top:3.2vh;z-index:30;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;
+    text-transform:uppercase;color:rgba(154,160,170,.55)}
+
+  /* ---------- overview grid ---------- */
+  .overview{position:fixed;inset:0;background:rgba(8,10,14,.97);z-index:100;display:none;
+    grid-template-columns:repeat(4,1fr);gap:1.2vw;padding:6vh 5vw;overflow:auto;align-content:start}
+  .overview.open{display:grid}
+  .thumb{aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;background:linear-gradient(160deg,var(--surface),var(--ink-2));
+    padding:1.1rem;cursor:pointer;transition:.2s;overflow:hidden;display:flex;flex-direction:column;gap:.4rem}
+  .thumb:hover{border-color:var(--gold);transform:translateY(-3px)}
+  .thumb .tn{font-family:var(--mono);font-size:.6rem;color:var(--gold);letter-spacing:.1em}
+  .thumb .tt{font-family:var(--display);font-size:.92rem;line-height:1.12;color:var(--paper)}
+  .ov-close{position:fixed;top:3vh;right:4vw;z-index:101;font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;
+    color:var(--muted);cursor:pointer;text-transform:uppercase}
+
+  @media (max-width:760px){
+    .grid2,.grid3,.twocol,.team-grid{grid-template-columns:1fr}
+    .slide{padding:5vh 7vw 11vh}
+    .overview{grid-template-columns:repeat(2,1fr)}
+  }
+
+  /* ---------- print / PDF export ---------- */
+  @media print{
+    body{overflow:visible;background:#fff}
+    .progress,.counter,.nav,.hint,.overview,.ov-close{display:none!important}
+    .footer{position:static}
+    .slide{position:relative;opacity:1!important;visibility:visible!important;transform:none!important;
+      page-break-after:always;height:100vh;width:100vw}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">← → to navigate · O for overview</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 — COVER -->
+  <section class="slide cover active" data-nav="Title">
+    <div class="kicker">Group 3 · EMBA Strategic Initiative Project</div>
+    <h1 class="title">Strategic Options for Sustainable Growth</h1>
+    <p class="subtitle">The case of <strong>Viu</strong> in Asia — building new engines of growth across a three-to-five-year horizon.</p>
+    <div class="cover-meta">
+      <div class="item"><span class="lab">Document</span><span class="val">Progress Report — June 2026</span></div>
+      <div class="item"><span class="lab">Sponsor</span><span class="val">Anson Tan · GM, Viu Singapore &amp; Regional Advertising, PCCW OTT</span></div>
+      <div class="item"><span class="lab">Classification</span><span class="val" style="color:var(--gold)">Confidential</span></div>
+    </div>
+  </section>
+
+  <!-- 2 — AGENDA -->
+  <section class="slide" data-nav="What this covers">
+    <div class="kicker">Agenda</div>
+    <h2 class="head">What this <em>update</em> covers</h2>
+    <ul class="points">
+      <li>The problem and the questions we are answering</li>
+      <li>Our approach — a three-pillar analytical structure and framework set</li>
+      <li>Data collected to date and our ethics position</li>
+      <li>First results: benchmarking and the three pillars</li>
+      <li>Strategic implications drawn so far</li>
+      <li>Outstanding work ahead of the Final Report — due <strong>23 August 2026</strong></li>
+    </ul>
+  </section>
+
+  <!-- 3 — PROBLEM -->
+  <section class="slide" data-nav="The problem">
+    <div class="kicker">01 · Problem Definition</div>
+    <h2 class="head">Growth from subscription alone is <em>slowing</em></h2>
+    <div class="body-wrap">
+      <p class="lead">Viu competes in crowded Asian streaming markets where pure-subscription growth is plateauing. The project asks how Viu can build <strong>new engines of growth</strong> that strengthen its competitive position over the next three to five years.</p>
+      <div class="bridge">
+        <span class="lab">Why microdrama sits at the centre</span>
+        It is cheap enough to benefit from AI production efficiencies (the <strong>supply side</strong>) and engaging enough to be built around fandom and offline events (the <strong>demand side</strong>) — the natural bridge between the two.
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 — QUESTIONS -->
+  <section class="slide" data-nav="The questions">
+    <div class="kicker">01 · The Questions</div>
+    <h2 class="head" style="margin-bottom:2vh">One question, <em>three</em> sub-questions</h2>
+    <p class="lead" style="margin-bottom:2.4vh">How can Viu create new engines of growth that strengthen its competitive position in Asian streaming over the next three to five years?</p>
+    <div class="grid3">
+      <div class="card p1"><span class="q">Sub-question 1 · Supply</span><h3>AI-enabled content &amp; operations</h3><p>Where and how should Viu deploy <strong>AI</strong> across production, localisation, content management and audience intelligence to improve unit economics and time-to-market — including for microdrama?</p></div>
+      <div class="card p2"><span class="q">Sub-question 2 · Demand</span><h3>O2O engagement ecosystem</h3><p>How can Viu build a sustainable <strong>online-to-offline-to-online</strong> model — anchored on the SEA talent search and the artist-IP flywheel — to deepen lifetime value, drive paid conversion and improve acquisition efficiency?</p></div>
+      <div class="card p3"><span class="q">Sub-question 3 · Integration</span><h3>The integrated roadmap</h3><p>How should Viu integrate the AI supply side with the O2O demand side into one roadmap, with <strong>sponsored microdrama</strong> — analysed as a two-sided platform — as the headline opportunity?</p></div>
+    </div>
+  </section>
+
+  <!-- 5 — APPROACH -->
+  <section class="slide" data-nav="Our approach">
+    <div class="kicker">02 · Approach</div>
+    <h2 class="head">A three-pillar structure — <em>one per sub-question</em></h2>
+    <div class="grid3">
+      <div class="card p1"><span class="q">Pillar 1</span><h3>Supply side</h3><p>Where AI can lower the cost and raise the speed of producing and distributing content.</p></div>
+      <div class="card p2"><span class="q">Pillar 2</span><h3>Demand side</h3><p>How Viu deepens engagement beyond the app through the talent search and the wider artist-IP flywheel.</p></div>
+      <div class="card p3"><span class="q">Pillar 3</span><h3>Integration</h3><p>The two sides combined into a single commercial architecture — sponsored microdrama as a two-sided platform linking advertisers and viewers.</p></div>
+    </div>
+    <div class="bridge"><span class="lab">The spine</span>One question, two analytical sides, microdrama carried consistently through the report as the connecting thread.</div>
+  </section>
+
+  <!-- 6 — DATA & ETHICS -->
+  <section class="slide" data-nav="Data & ethics">
+    <div class="kicker">03 · Data Collection &amp; Methods</div>
+    <h2 class="head">Evidence base — and our <em>ethics</em> position</h2>
+    <div class="twocol">
+      <ul class="points">
+        <li><strong>Two sponsor scoping sessions</strong> held (Feb and Apr 2026), shaping the problem definition and research design</li>
+        <li><strong>Industry reports</strong> — AMPD, MPA, PwC, Deloitte, McKinsey — integrated as the analytical baseline</li>
+        <li><strong>Public competitor data</strong> on iQIYI, Netflix, Disney+, Vidio, TrueID, KATSEYE and Taobao Live</li>
+        <li>A third sponsor session and contingent expert interviews are <strong>planned</strong></li>
+      </ul>
+      <div class="card p3" style="align-self:start">
+        <span class="q">Ethics gate</span>
+        <h3>Interviews follow approval</h3>
+        <p>Expert interviews proceed <strong>only after University ethics (IRB) approval</strong>. If approval is not secured in time, the team falls back to public disclosures. The report's language reflects this throughout.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 — BENCHMARKING -->
+  <section class="slide" data-nav="Benchmarking">
+    <div class="kicker">04 · First Results</div>
+    <h2 class="head">Benchmarking Viu against its <em>comparators</em></h2>
+    <div class="body-wrap">
+      <p class="lead">Viu is assessed against <strong>iQIYI, Netflix, Disney+, Vidio and TrueID</strong>, plus fandom and live-commerce reference cases — KATSEYE / Pop Star Academy and Taobao Live — across five dimensions.</p>
+      <div class="bridge"><span class="lab">The gap, and the opportunity</span>Viu is under-exploiting two levers its competitors are not fully combining: <strong>fandom-led, offline-anchored engagement</strong> and <strong>AI-enabled production economics</strong>.</div>
+    </div>
+  </section>
+
+  <!-- 8 — PILLAR 1 -->
+  <section class="slide" data-nav="Pillar 1 · AI supply">
+    <div class="kicker" style="color:var(--p1)"><span style="--gold:var(--p1)"></span>04.2 · Pillar 1</div>
+    <h2 class="head">AI-enabled content &amp; operations <span class="tag p1">Supply side</span></h2>
+    <div class="twocol">
+      <div class="framework-list">
+        <div class="fw"><span>Framework</span><div><strong style="color:var(--p1)">AI Value Flow map</strong> with an <strong style="color:var(--p1)">Automate / Augment / Amplify</strong> (AAA) ladder.</div></div>
+        <div class="fw"><span>Method</span><div>Each AI use case is mapped across the content value chain, classified by AAA, and prioritised across three horizons.</div></div>
+        <div class="fw"><span>Guardrail</span><div>IP-sensitive uses — e.g. artist-likeness generation — are <strong>gated</strong> pending ownership clarity.</div></div>
+      </div>
+      <div class="card p1" style="align-self:start">
+        <span class="q">Bridge → Pillar 3</span>
+        <h3>AI is the supply lever</h3>
+        <p>The same efficiencies are what make <strong>sponsored microdrama</strong> economically viable downstream.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 — PILLAR 2 -->
+  <section class="slide" data-nav="Pillar 2 · O2O demand">
+    <div class="kicker" style="color:var(--p2)">04.3 · Pillar 2</div>
+    <h2 class="head">O2O engagement ecosystem <span class="tag p2">Demand side</span></h2>
+    <div class="twocol">
+      <div class="framework-list">
+        <div class="fw"><span>Framework</span><div><strong style="color:var(--p2)">Adner's Ecosystem-as-Structure</strong> + a <strong style="color:var(--p2)">five-phase O2O flywheel</strong>, with Jenkins on participatory fandom in support.</div></div>
+        <div class="fw"><span>Anchor</span><div>The planned <strong>Southeast Asian talent search</strong> and the wider artist-IP flywheel.</div></div>
+        <div class="fw"><span>Benchmarks</span><div>KATSEYE, Mirror &amp; Collar (PCCW), and Taobao Live.</div></div>
+        <div class="fw"><span>Goal</span><div>Deepen subscriber lifetime value, drive paid conversion, improve acquisition efficiency.</div></div>
+      </div>
+      <div class="card p2" style="align-self:start">
+        <span class="q">Bridge → Pillar 3</span>
+        <h3>Demand to monetise</h3>
+        <p>Fandom and offline events create the engaged audience that <strong>sponsored microdrama</strong> turns into revenue.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 — PILLAR 3 -->
+  <section class="slide" data-nav="Pillar 3 · Integration">
+    <div class="kicker">04.4 · Pillar 3</div>
+    <h2 class="head">The sponsored-microdrama bridge <span class="tag p3">Integration</span></h2>
+    <div class="twocol">
+      <div class="framework-list">
+        <div class="fw"><span>Frameworks</span><div><strong>Two-sided platform</strong> analysis, <strong>Business Model Canvas</strong> (current vs proposed) and an <strong>ERRC grid</strong>.</div></div>
+        <div class="fw"><span>Thesis</span><div>Sponsored microdrama connects <strong>advertisers and viewers</strong>, differentiated from open social platforms by a premium environment plus fandom.</div></div>
+        <div class="fw"><span>Synthesis</span><div>Pillar 1 supply efficiency + Pillar 2 demand engagement → a three-to-five-year roadmap.</div></div>
+      </div>
+      <div class="card p3" style="align-self:start">
+        <span class="q">Risk to manage</span>
+        <h3>Disintermediation</h3>
+        <p>Social platforms could absorb the format if they add serialisation. Viu's defence is precisely the <strong>premium-plus-fandom</strong> combination this report develops.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 — IMPLICATIONS -->
+  <section class="slide" data-nav="Strategic implications">
+    <div class="kicker">05 · Strategic Implications</div>
+    <h2 class="head">How the pieces <em>fit together</em></h2>
+    <div class="grid3">
+      <div class="card p1"><span class="q">Supply</span><h3>AI resets the economics</h3><p>Lower cost, higher speed and wider reach across Viu's content operations.</p></div>
+      <div class="card p2"><span class="q">Demand</span><h3>O2O converts fandom</h3><p>Engagement beyond the app turns audiences into durable lifetime value.</p></div>
+      <div class="card p3"><span class="q">Integration</span><h3>Microdrama is the meeting point</h3><p>Where supply efficiency and demand engagement combine as a monetisable two-sided platform — the core of the integrated roadmap.</p></div>
+    </div>
+  </section>
+
+  <!-- 12 — OUTSTANDING -->
+  <section class="slide" data-nav="Outstanding work">
+    <div class="kicker">06 · Outstanding Activities</div>
+    <h2 class="head">What remains before the <em>Final Report</em></h2>
+    <div class="rail">
+      <div class="row"><span class="when">Early Jun 2026</span><span class="what">Third sponsor session — pressure-test the AI roadmap, present the ecosystem diagram, walk through the platform analysis, clarify operational data<span class="who">Kim Yuan / all</span></span></div>
+      <div class="row"><span class="when">Jun–Jul 2026</span><span class="what">Expert interviews (contingent on ethics approval); fall back to public disclosures if not secured<span class="who">All</span></span></div>
+      <div class="row"><span class="when">Jul 2026</span><span class="what">Complete Pillar 1 prioritisation matrix &amp; cost quantification; Pillar 2 benchmark data; Pillar 3 commercial sizing, dependency map and top risks<span class="who">Pillar leads</span></span></div>
+      <div class="row"><span class="when">Jun–Jul 2026</span><span class="what">Render all model diagrams and renumber figures continuously<span class="who">All</span></span></div>
+      <div class="row"><span class="when">23 Aug 2026</span><span class="what">Final Report submission; final presentation (30-min deck + 15-min Q&amp;A, 23–25 Aug)<span class="who">All</span></span></div>
+    </div>
+  </section>
+
+  <!-- 13 — CLOSING -->
+  <section class="slide cover" data-nav="Discussion">
+    <div class="kicker">Group 3 · Thank you</div>
+    <h1 class="title" style="font-size:clamp(2rem,4.6vw,3.8rem)">Discussion &amp; team input</h1>
+    <div class="team-grid">
+      <div class="m">Lee Zheng Wei <small>Gabriel</small></div>
+      <div class="m">Wu Meiyi <small>Elizabeth</small></div>
+      <div class="m">Tan Ying Ming <small>Rex</small></div>
+      <div class="m">Then Kim Yuan <small></small></div>
+      <div class="m">Shen Zifei <small>Kathy</small></div>
+      <div class="m">Chiam Kok Chuan <small>Lewis</small></div>
+    </div>
+    <div class="cover-meta" style="margin-top:4vh">
+      <div class="item"><span class="lab">Sponsor</span><span class="val">Anson Tan · PCCW OTT (Singapore) Pte. Ltd.</span></div>
+      <div class="item"><span class="lab">Classification</span><span class="val" style="color:var(--gold)">Confidential</span></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer"><span class="conf">● Confidential</span><span>Group 3 — Viu SIP Progress Report</span></div>
+<div class="counter"><b id="cur">1</b> / <span id="tot">13</span></div>
+<div class="nav"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+
+<div class="overview" id="overview"></div>
+<div class="ov-close" id="ovClose" style="display:none">✕ Close overview</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const total=slides.length;
+  let idx=0;
+  const progress=document.getElementById('progress');
+  const cur=document.getElementById('cur');
+  document.getElementById('tot').textContent=total;
+
+  function show(n){
+    idx=Math.max(0,Math.min(total-1,n));
+    slides.forEach((s,i)=>s.classList.toggle('active',i===idx));
+    progress.style.width=((idx)/(total-1)*100)+'%';
+    cur.textContent=idx+1;
+  }
+  function next(){show(idx+1)}
+  function prev(){show(idx-1)}
+
+  document.getElementById('next').onclick=(e)=>{e.stopPropagation();next()};
+  document.getElementById('prev').onclick=(e)=>{e.stopPropagation();prev()};
+
+  // overview grid
+  const ov=document.getElementById('overview');
+  const ovClose=document.getElementById('ovClose');
+  slides.forEach((s,i)=>{
+    const t=document.createElement('div');t.className='thumb';
+    t.innerHTML=`<div class="tn">${String(i+1).padStart(2,'0')}</div><div class="tt">${s.dataset.nav||''}</div>`;
+    t.onclick=()=>{toggleOv(false);show(i)};
+    ov.appendChild(t);
+  });
+  function toggleOv(force){
+    const open=force!==undefined?force:!ov.classList.contains('open');
+    ov.classList.toggle('open',open);
+    ovClose.style.display=open?'block':'none';
+  }
+  ovClose.onclick=()=>toggleOv(false);
+
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+    else if(e.key==='Home'){show(0)}
+    else if(e.key==='End'){show(total-1)}
+    else if(e.key.toLowerCase()==='o'){toggleOv()}
+    else if(e.key==='Escape'){toggleOv(false)}
+  });
+
+  // click anywhere on stage to advance (ignore nav + overview)
+  document.getElementById('deck').addEventListener('click',e=>{
+    if(e.target.closest('.nav')||e.target.closest('a'))return;
+    next();
+  });
+
+  // basic touch swipe
+  let x0=null;
+  document.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>50){dx<0?next():prev()}x0=null;
+  },{passive:true});
+
+  show(0);
+</script>
+</body>
+</html>
